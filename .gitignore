@@ -7,11 +7,7 @@ node_modules/
 .env.*.local
 
 # Archivos Excel generados en las pruebas (se mantiene la carpeta o plantilla si existe)
-generados/*.xlsx
-generados/*.xls
-generados/*.csv
-!generados/plantilla_facturas.xlsx
-!generados/.gitkeep
+generados/
 
 # Logs y depuración
 logs/

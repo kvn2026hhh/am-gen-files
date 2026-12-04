@@ -7,6 +7,7 @@ const ARCHIVO_SALIDA = 'arbol.txt';
 // Agrega o quita aquí las carpetas o archivos que NO quieres ver:
 const IGNORAR = [
   'node_modules',
+  'generados',
   '.git',
   'dist',
   '.next',

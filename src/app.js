@@ -2,6 +2,7 @@ const { obtenerArgumentos } = require('./utils/argsParser');
 const { obtenerDatosMaestros } = require('./db/conect');
 const { GeneradorFilas } = require('./services/excel/filasGenerator');
 const { exportarExcel, validarPrecondicionesExcel } = require('./services/excel/excelService');
+const { exportarBinarios } = require('./services/binariosService.js');
 
 async function main() {
   const {
