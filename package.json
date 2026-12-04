@@ -1,0 +1,23 @@
+{
+  "name": "am-gen-xlsx",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "gen": "node index.js",
+    "gen:filas": "node index.js --filas",
+    "gen:mb": "node index.js",
+    "gen:offline": "node index.js --offline",
+    "gen:test": "node index.js 10 --filas",
+    "gen:pesado": "node index.js 4.1"
+  },
+  "keywords": [],
+  "author": "kapaza",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "pg": "^8.23.1"
+  }
+}
