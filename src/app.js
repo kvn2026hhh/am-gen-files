@@ -1,12 +1,32 @@
 const { obtenerArgumentos } = require('./utils/argsParser');
 const { obtenerDatosMaestros } = require('./db/conect');
-const { GeneradorFilas } = require('./services/filasGenerator');
-const { exportarExcel } = require('./services/excelService');
+const { GeneradorFilas } = require('./services/excel/filasGenerator');
+const { exportarExcel, validarPrecondicionesExcel } = require('./services/excel/excelService');
 
 async function main() {
-  const { cantidadObjetivo, esModoFilas, forzarOffline, totalFilas, rutaArchivo } =
-    obtenerArgumentos();
+  const {
+    tipoArchivo,
+    cantidadObjetivo,
+    esModoFilas,
+    forzarOffline,
+    totalFilas,
+    rutaArchivo,
+    cantidadArchivos,
+    dividirTotal,
+  } = obtenerArgumentos();
 
+  // Caso 1: Archivos binarios por peso exacto (PDF / ZIP)
+  if (tipoArchivo === 'pdf' || tipoArchivo === 'zip') {
+    await exportarBinarios({
+      tipoArchivo,
+      pesoTotalMB: cantidadObjetivo,
+      cantidadArchivos,
+      dividirTotal,
+    });
+    return;
+  }
+
+  // Caso 2: Archivo Excel (.xlsx) con datos de BD / JSON
   if (esModoFilas) {
     console.log(`Modo FILAS | Generando archivo con ${totalFilas.toLocaleString('es-PE')} filas...`);
   } else {
@@ -14,6 +34,8 @@ async function main() {
       `Modo PESO | Objetivo: ${cantidadObjetivo} MB (~${totalFilas.toLocaleString('es-PE')} filas)...`
     );
   }
+
+  validarPrecondicionesExcel(rutaArchivo, totalFilas);
 
   const datosMaestros = await obtenerDatosMaestros(totalFilas, forzarOffline);
 

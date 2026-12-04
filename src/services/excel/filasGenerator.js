@@ -1,3 +1,11 @@
+function limpiarTextoXml(texto) {
+  if (texto === null || texto === undefined) return '';
+  return String(texto)
+    // Elimina caracteres de control invisibles prohibidos en XML 1.0
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .trim();
+}
+
 class GeneradorFilas {
   constructor({ creditos, reembolsos, ipress, tiposAtencion }) {
     this.creditos = creditos;
@@ -43,13 +51,13 @@ class GeneradorFilas {
 
       filaBase = {
         RUC_EMISOR: cred.ruc_emisor,
-        RAZON_SOCIAL: cred.razon_social,
+        RAZON_SOCIAL: limpiarTextoXml(cred.razon_social),
         TIPO_COMPROBANTE: 'FACTURA',
         SUBSINIESTRO: cred.subsiniestro,
         NUMERO_SINIESTRO: cred.numero_siniestro,
         TIPO_DOCUMENTO_LESIONADO: cred.tipo_documento_lesionado,
         DOCUMENTO_LESIONADO: cred.documento_lesionado,
-        NOMBRE_APELLIDO_LESIONADO: cred.nombre_apellido_lesionado,
+        NOMBRE_APELLIDO_LESIONADO: limpiarTextoXml(cred.nombre_apellido_lesionado),
         TIPO_PAGO: 'CREDITO',
         CARTA_GARANTIA: cred.carta_garantia,
       };

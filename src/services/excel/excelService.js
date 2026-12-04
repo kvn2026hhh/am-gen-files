@@ -1,6 +1,8 @@
 const ExcelJS = require('exceljs');
 const fs = require('fs');
 
+const MAX_FILAS_EXCEL = 1048575; // LIMITE REAL DE EXCEL EN FILAS
+
 const COLUMNAS_FACTURAS = [
   { header: 'RUC_EMISOR', key: 'RUC_EMISOR', width: 15 },
   { header: 'RAZON_SOCIAL', key: 'RAZON_SOCIAL', width: 30 },
@@ -30,7 +32,40 @@ const COLUMNAS_FACTURAS = [
   { header: 'CIE10', key: 'CIE10', width: 10 },
 ];
 
+function validarPrecondicionesExcel(rutaArchivo, totalFilas) {
+  if (!Number.isFinite(totalFilas) || totalFilas <= 0) {
+    throw new Error('La cantidad de filas o el peso objetivo debe ser mayor a 0.');
+  }
+
+  if (totalFilas > MAX_FILAS_EXCEL) {
+    throw new Error(
+      `Límite de Excel excedido: solicitaste ${totalFilas.toLocaleString('es-PE')} filas, ` +
+      `pero la hoja "FACTURAS" soporta máximo ${MAX_FILAS_EXCEL.toLocaleString('es-PE')} registros (~175 MB). ` +
+      `Reduce el peso objetivo (máximo 175 MB) o la cantidad de filas.`
+    );
+  }
+
+  if (fs.existsSync(rutaArchivo)) {
+    try {
+      const fd = fs.openSync(rutaArchivo, 'r+');
+      fs.closeSync(fd);
+    } catch (err) {
+      if (err.code === 'EBUSY') {
+        throw new Error(
+          `El archivo "${rutaArchivo}" está abierto en Excel. Ciérralo antes de ejecutar el script.`
+        );
+      }
+      throw err;
+    }
+  }
+}
+
+
 async function exportarExcel(rutaArchivo, totalFilas, generador) {
+
+  validarPrecondicionesExcel(rutaArchivo, totalFilas);
+
+
   if (!fs.existsSync('./generados')) {
     fs.mkdirSync('./generados');
   }
@@ -57,9 +92,7 @@ async function exportarExcel(rutaArchivo, totalFilas, generador) {
   await workbook.commit();
 
   const pesoFinalBytes = fs.statSync(rutaArchivo).size;
-  const pesoFinalMB = (pesoFinalBytes / (1024 * 1024)).toFixed(2);
-
-  return pesoFinalMB;
+  return (pesoFinalBytes / (1024 * 1024)).toFixed(2);
 }
 
-module.exports = { exportarExcel };
+module.exports = { exportarExcel, validarPrecondicionesExcel, MAX_FILAS_EXCEL };

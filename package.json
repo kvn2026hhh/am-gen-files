@@ -4,12 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "arbol": "node tree.js",
     "gen": "node index.js",
     "gen:filas": "node index.js --filas",
     "gen:mb": "node index.js",
     "gen:offline": "node index.js --offline",
     "gen:test": "node index.js 10 --filas",
-    "gen:pesado": "node index.js 4.1"
+    "gen:pesado": "node index.js 4.1",
+    "gen:pdf": "node index.js --pdf",
+    "gen:zip": "node index.js --zip"
   },
   "keywords": [],
   "author": "kapaza",
