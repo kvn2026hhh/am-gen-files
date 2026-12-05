@@ -22,6 +22,11 @@ Herramienta CLI en Node.js diseñada para el equipo de QA que permite generar:
 
 2. **Crear archivo de variables de entorno (`.env`):**
    Duplica la plantilla `.env.example` desde la terminal:
+   
+   * **Desde la terminal / Multiplataforma**
+      ````bash
+      npm run env
+      ```
 
    * **Windows (CMD / PowerShell):**
      ```bash
@@ -34,12 +39,12 @@ Herramienta CLI en Node.js diseñada para el equipo de QA que permite generar:
 
 3. **Completar credenciales en `.env`:**
    ```env
-   HOST=https://amazonaws.com
-   PORT=5432
-   USERNAME=tu_usuario
-   PASSWORD=tu_contraseña
-   DB_NAME=nombre_base_datos
-   TIMEOUT=3000
+   PG_HOST=https://amazonaws.com
+   PG_PORT=5432
+   PG_USERNAME=tu_usuario
+   PG_PASSWORD=tu_contraseña
+   PG_DATABASE=nombre_base_datos
+   PG_TIMEOUT=3000
    ```
 
 ---
