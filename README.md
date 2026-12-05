@@ -80,6 +80,8 @@ Genera archivos `.pdf` y `.zip` válidos con tamaño exacto al byte (`MB * 1024 
 
 ### Lotes y división de peso (`--cantidad` y `--dividir`)
 
+> ⚠️ **Importante:** Al pasar parámetros o flags (`--cantidad`, `--dividir`) a un script de `npm run`, es obligatorio colocar **`-- `** (doble guion con espacio) antes de los argumentos para que `npm` no los intercepte.
+
 | Comando | Descripción | Archivos de salida |
 | :--- | :--- | :--- |
 | `npm run gen:zip -- 600 --cantidad 3` | Genera **3 archivos ZIP de 600 MB** cada uno. | `zip-600MB-test-1.zip` ... `-3.zip` |
