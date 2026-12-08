@@ -39,8 +39,8 @@ function obtenerArgumentos() {
       rutaArchivo = `./generados/excel_${totalFilas}_filas.xlsx`;
     } else {
       const pesoObjetivoBytes = cantidadObjetivo * 1024 * 1024;
-      const bytesPorFilaEstimado = 175;
-      totalFilas = Math.ceil(pesoObjetivoBytes / bytesPorFilaEstimado);
+      const bytesPorFilaEstimado = 200;
+      totalFilas = Math.max(1, Math.floor(pesoObjetivoBytes / bytesPorFilaEstimado));
       rutaArchivo = `./generados/excel_${cantidadObjetivo}MB.xlsx`;
     }
   }

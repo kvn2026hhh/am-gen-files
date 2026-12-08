@@ -45,7 +45,9 @@ async function main() {
   }
 
   const generador = new GeneradorFilas(datosMaestros);
-  const pesoFinalMB = await exportarExcel(rutaArchivo, totalFilas, generador);
+  const pesoFinalMB = await exportarExcel(rutaArchivo, totalFilas, generador, {
+    pesoObjetivoMB: esModoFilas ? null : cantidadObjetivo,
+  });
 
   console.log('¡Completado!');
   console.log(`Archivo: ${rutaArchivo}`);
