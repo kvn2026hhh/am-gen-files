@@ -6,6 +6,26 @@ function obtenerValorFlag(args, prefijo) {
   return null;
 }
 
+const getVideoTargetFormat = (args) => {
+  const supportedTargets = ['mp4', 'webm', 'mov', 'mkv'];
+  // 1. Si lo pasan por CLI: npm run video:convert -- --mp4
+  const cliTarget = args.find((arg) =>
+    supportedTargets.includes(arg.replace('--', '').toLowerCase())
+  );
+  if (cliTarget) {
+    return cliTarget.replace('--', '').toLowerCase();
+  }
+
+  // 2. Truco npm: npm run video:convert --mp4 (npm lo guarda como npm_config_mp4)
+  for (const fmt of supportedTargets) {
+    if (process.env[`npm_config_${fmt}`]) {
+      return fmt;
+    }
+  }
+
+  return 'mp4'; // Por defecto
+};
+
 function obtenerArgumentos() {
   const args = process.argv.slice(2);
 
@@ -13,10 +33,15 @@ function obtenerArgumentos() {
   let tipoArchivo = 'xlsx';
   if (args.includes('--pdf')) tipoArchivo = 'pdf';
   if (args.includes('--zip')) tipoArchivo = 'zip';
+  if (args.includes('--video')) tipoArchivo = 'video';
+  if (args.includes('--video-init')) tipoArchivo = 'video-init';
+
+  const formatoVideo = tipoArchivo === 'video' ? getVideoTargetFormat(args) : null;
 
   const esModoFilas = args.includes('--filas');
   const forzarOffline = args.includes('--offline');
   const dividirTotal = args.includes('--dividir');
+  const forzarSobrescritura = args.includes('--force') || Boolean(process.env.npm_config_force);
   const cantidadArchivos = obtenerValorFlag(args, '--cantidad') || 1;
 
   // Buscar el primer número suelto (que no sea el valor de --cantidad)
@@ -39,14 +64,15 @@ function obtenerArgumentos() {
       rutaArchivo = `./generados/excel_${totalFilas}_filas.xlsx`;
     } else {
       const pesoObjetivoBytes = cantidadObjetivo * 1024 * 1024;
-      const bytesPorFilaEstimado = 175;
-      totalFilas = Math.ceil(pesoObjetivoBytes / bytesPorFilaEstimado);
+      const bytesPorFilaEstimado = 200;
+      totalFilas = Math.max(1, Math.floor(pesoObjetivoBytes / bytesPorFilaEstimado));
       rutaArchivo = `./generados/excel_${cantidadObjetivo}MB.xlsx`;
     }
   }
 
   return {
     tipoArchivo,
+    formatoVideo,
     cantidadObjetivo,
     esModoFilas,
     forzarOffline,
@@ -54,6 +80,7 @@ function obtenerArgumentos() {
     rutaArchivo,
     cantidadArchivos,
     dividirTotal,
+    forzarSobrescritura
   };
 }
 

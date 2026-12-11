@@ -18,14 +18,14 @@ class GeneradorFilas {
     this.idxReembolso = 0;
   }
 
-  generarCodigoUnico() {
-    const prefijos = ['D0', 'S0', 'F0', 'B0'];
+  generarCodigoUnico(tipoComprobante) {
+    const prefijos = tipoComprobante === 'FACTURA' ? ['F0', 'E0'] : ['B0', 'EB'];
     let codigo;
     let intentos = 0;
 
     do {
       const letra = prefijos[Math.floor(Math.random() * prefijos.length)];
-      const numero = String(Math.floor(Math.random() * 10000)).padStart(3, '0');
+      const numero = String(Math.floor(Math.random() * 100)).padStart(2, '0');
       codigo = letra + numero;
       intentos++;
       if (intentos > 40000) {
@@ -83,10 +83,10 @@ class GeneradorFilas {
 
     return {
       ...filaBase,
-      SERIE: this.generarCodigoUnico(),
-      NUMERO: String(indice).padStart(5, '0'),
-      FECHA_EMISION: '2025-05-10',
-      FECHA_RECEPCION: '2025-05-10',
+      SERIE: this.generarCodigoUnico(filaBase.TIPO_COMPROBANTE),
+      NUMERO: String(indice).padStart(4, '0'),
+      FECHA_EMISION: '2025-09-10',
+      FECHA_RECEPCION: '2025-09-10',
       TIPO_ATENCION: tipoAtencionAleatoria,
       MONTO_INICIAL,
 

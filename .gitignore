@@ -9,6 +9,13 @@ node_modules/
 # Archivos Excel generados en las pruebas (se mantiene la carpeta o plantilla si existe)
 generados/
 
+# Archivos multimedia de origen que son convertidos
+src/convert/
+src/convert/video/*
+src/convert/audio/*
+!src/convert/video/.gitkeep
+!src/convert/audio/.gitkeep
+
 # Logs y depuración
 logs/
 *.log
