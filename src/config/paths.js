@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { VIDEO_CONFIG } = require('./env');
+const { VIDEO_CONFIG, YT_CONFIG } = require('./env');
 
 // Raíz del proyecto (donde está package.json y .env)
 const ROOT_DIR = process.cwd();
@@ -47,10 +47,29 @@ const initVideoDirectories = () => {
   };
 };
 
+const initYoutubeDirectories = () => {
+  const resolvedOutput = path.resolve(ROOT_DIR, YT_CONFIG.outputDir);
+
+  if (!fs.existsSync(resolvedOutput)) {
+    fs.mkdirSync(resolvedOutput, { recursive: true });
+    console.log(`📁 Carpeta de descargas YT creada: ${resolvedOutput}`);
+  }
+
+  return {
+    outputDir: resolvedOutput,
+    cookiesBrowser: YT_CONFIG.cookiesBrowser,
+    proxy: YT_CONFIG.proxy,
+    potTokenServerEnabled: YT_CONFIG.potTokenServerEnabled,
+  };
+};
+
 // Ejecutamos la resolución/creación al cargar paths y exportamos la configuración lista
 const videoPaths = initVideoDirectories();
+const youtubePaths = initYoutubeDirectories();
 
 module.exports = {
   video: videoPaths,
-  initVideoDirectories
+  youtube: youtubePaths,
+  initVideoDirectories,
+  initYoutubeDirectories
 };

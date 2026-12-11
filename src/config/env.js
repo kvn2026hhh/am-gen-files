@@ -6,9 +6,9 @@ const DB_CONFIG = {
     user: process.env.PG_USERNAME,
     password: process.env.PG_PASSWORD,
     database: process.env.PG_DATABASE,
-    connectionTimeoutMillis: Number(process.env.PG_TIMEOUT) || 5000,  // En remoto
+    connectionTimeoutMillis: Number(process.env.PG_TIMEOUT) || 5000,
     ssl: {
-        rejectUnauthorized: false // requerido si postgress exige SSL
+        rejectUnauthorized: false
     }
 };
 
@@ -24,5 +24,13 @@ const VIDEO_CONFIG = {
         .map(ext => (ext.startsWith('.') ? ext : `.${ext}`))
 };
 
+const rawPotServer = String(process.env.POT_TOKEN_YT_SERVER || 'OFF').trim().toUpperCase();
 
-module.exports = { DB_CONFIG, VIDEO_CONFIG }
+const YT_CONFIG = {
+  outputDir: process.env.YT_OUTPUT_DIR || './src/convert/audio',
+  cookiesBrowser: process.env.YT_COOKIES_BROWSER || 'none',
+  proxy: process.env.YT_PROXY || '',
+  potTokenServerEnabled: rawPotServer === 'ON' || rawPotServer === 'TRUE' || rawPotServer === '1',
+};
+
+module.exports = { DB_CONFIG, VIDEO_CONFIG, YT_CONFIG };

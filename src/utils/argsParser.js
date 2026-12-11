@@ -8,7 +8,6 @@ function obtenerValorFlag(args, prefijo) {
 
 const getVideoTargetFormat = (args) => {
   const supportedTargets = ['mp4', 'webm', 'mov', 'mkv'];
-  // 1. Si lo pasan por CLI: npm run video:convert -- --mp4
   const cliTarget = args.find((arg) =>
     supportedTargets.includes(arg.replace('--', '').toLowerCase())
   );
@@ -16,7 +15,6 @@ const getVideoTargetFormat = (args) => {
     return cliTarget.replace('--', '').toLowerCase();
   }
 
-  // 2. Truco npm: npm run video:convert --mp4 (npm lo guarda como npm_config_mp4)
   for (const fmt of supportedTargets) {
     if (process.env[`npm_config_${fmt}`]) {
       return fmt;
@@ -24,6 +22,41 @@ const getVideoTargetFormat = (args) => {
   }
 
   return 'mp4'; // Por defecto
+};
+
+const getYoutubeOptions = (args) => {
+  const supportedFormats = ['mp3', 'm4a', 'wav', 'flac', 'opus', 'mp4', 'webm', 'mkv'];
+
+  // 1. Formato deseado (--mp3, --wav, --mp4, etc.)
+  let formato = 'mp3';
+  const cliFormat = args.find((arg) =>
+    supportedFormats.includes(arg.replace('--', '').toLowerCase())
+  );
+  if (cliFormat) {
+    formato = cliFormat.replace('--', '').toLowerCase();
+  } else {
+    for (const fmt of supportedFormats) {
+      if (process.env[`npm_config_${fmt}`]) {
+        formato = fmt;
+        break;
+      }
+    }
+  }
+
+  // 2. Flag de playlist (--playlist o --yes-playlist)
+  const permitirPlaylist =
+    args.includes('--playlist') ||
+    args.includes('--yes-playlist') ||
+    Boolean(process.env.npm_config_playlist);
+
+  // 3. Capturar la URL (empieza con http:// o https://)
+  const url = args.find((arg) => /^https?:\/\//i.test(arg)) || '';
+
+  return {
+    url,
+    formato,
+    permitirPlaylist,
+  };
 };
 
 function obtenerArgumentos() {
@@ -35,8 +68,10 @@ function obtenerArgumentos() {
   if (args.includes('--zip')) tipoArchivo = 'zip';
   if (args.includes('--video')) tipoArchivo = 'video';
   if (args.includes('--video-init')) tipoArchivo = 'video-init';
+  if (args.includes('--yt')) tipoArchivo = 'yt';
 
   const formatoVideo = tipoArchivo === 'video' ? getVideoTargetFormat(args) : null;
+  const ytOptions = tipoArchivo === 'yt' ? getYoutubeOptions(args) : null;
 
   const esModoFilas = args.includes('--filas');
   const forzarOffline = args.includes('--offline');
@@ -48,6 +83,7 @@ function obtenerArgumentos() {
   const idxCantidad = args.indexOf('--cantidad');
   const valorParametro = args.find((arg, idx) => {
     if (arg.startsWith('--')) return false;
+    if (/^https?:\/\//i.test(arg)) return false; // Ignorar URLs de YouTube
     if (idxCantidad !== -1 && idx === idxCantidad + 1) return false;
     return true;
   });
@@ -73,6 +109,7 @@ function obtenerArgumentos() {
   return {
     tipoArchivo,
     formatoVideo,
+    ytOptions,
     cantidadObjetivo,
     esModoFilas,
     forzarOffline,

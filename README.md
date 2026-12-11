@@ -4,20 +4,42 @@ Herramienta CLI en Node.js diseñada para el equipo de QA que permite generar y 
 1. **Archivos Excel (`.xlsx`)** masivos con datos reales de siniestros, lesionados, cartas de garantía e IPRESS desde PostgreSQL (con respaldo automático en modo offline usando JSON locales).
 2. **Archivos PDF y ZIP (`.pdf` / `.zip`)** válidos con **peso byte-exacto** en streaming (sin saturar la memoria RAM ni crear archivos temporales), ideales para pruebas de límite de carga y validación de peso.
 3. **Conversor de Video por Lotes (`.mp4`, `.webm`, `.mov`, `.mkv`)** con motor inteligente de alto rendimiento (remuxing instantáneo `TURBO COPY` o aceleración por hardware `GPU`), barra de progreso en consola y preservación de la resolución original.
+4. **Descargador de Audio y Video desde YouTube (`.mp3`, `.wav`, `.m4a`, `.mp4`)** con limpieza automática de enlaces de playlist, manejo de PO Tokens y salida modular.
 
 ---
 
 ## Requisitos Previos
 
-* **Node.js** v18 o superior.
+* **Node.js** v18 o superior (v22+ recomendado para el servidor de PO Tokens).
+* **Git** instalado en el sistema (necesario para clonar el repositorio y el generador de tokens).
 * Acceso a la base de datos PostgreSQL de QA *(solo necesario para generar Excel en modo online; para PDF, ZIP, Video o Excel `--offline` no requiere red ni BD)*.
+* **Herramientas globales para descargas de YouTube (`yt-dlp` y `deno`):**
+  Para descargar desde YouTube es obligatorio tener instalados **`yt-dlp`** (motor de descarga) y **`deno`** (runtime requerido para resolver los desafíos JS de YouTube) en tu sistema.
+
+  * **Opción 1: Instalar con Scoop (Recomendado en Windows):**
+    ```powershell
+    scoop install yt-dlp deno
+    ```
+  * **Opción 2: Instalar con Winget (Windows nativo):**
+    ```powershell
+    winget install yt-dlp.yt-dlp
+    winget install DenoLand.Deno
+    ```
+  * **Verificar instalación y actualizar `yt-dlp`:**
+    ```powershell
+    yt-dlp --version
+    deno --version
+    yt-dlp --update-to nightly
+    ```
 
 ---
 
 ## Instalación y Configuración
 
-1. **Instalar dependencias:**
+1. **Clonar el repositorio e instalar dependencias:**
    ```bash
+   git clone <URL_DEL_REPOSITORIO>
+   cd gen-xlsx
    npm install
    ```
 
@@ -51,7 +73,19 @@ Herramienta CLI en Node.js diseñada para el equipo de QA que permite generar y 
    VIDEO_CONVERT_INPUT_DIR=src/convert/video
    VIDEO_CONVERT_OUTPUT_DIR=generados/video
    VIDEO_ALLOWED_FORMATS=webm,mkv,mov,avi,flv,wmv,mp4
+
+   # Descarga de Audio / Video desde YouTube
+   YT_OUTPUT_DIR=src/convert/audio
+   YT_COOKIES_BROWSER=none
+   YT_PROXY=
+   POT_TOKEN_YT_SERVER=ON
    ```
+
+4. **Configurar proveedor de PO Tokens para YouTube (solo la primera vez):**
+   ```bash
+   npm run yt:setup
+   ```
+   *(Clona `bgutil-ytdlp-pot-provider` en `C:\tools\bgutil-pot`, compila el servidor y registra el plugin en `%APPDATA%\yt-dlp\plugins`).*
 
 ---
 
@@ -115,7 +149,27 @@ Convierte por lotes los videos colocados dentro de `src/convert/video/` mantenie
 
 ---
 
-## 4. Utilidades de Desarrollo
+## 4. Comandos para Descarga desde YouTube
+
+Descarga pistas de audio (`.mp3` por defecto) o video directamente desde YouTube hacia `src/convert/audio/` (o `src/convert/video/` si se solicita formato de video).
+
+> ⚠️ **Tip para PowerShell:** Si la URL contiene el carácter `&` (como `&list=...`), envuélvela en comillas simples dentro de dobles (`"'URL'"`) para que PowerShell no corte el comando.
+
+| Comando | Descripción | Carpeta de salida |
+| :--- | :--- | :--- |
+| `npm run yt "'https://youtube.com'"` | Descarga **1 sola pista en `.mp3`** (calidad máxima), limpiando parámetros de playlist automáticamente. | `src/convert/audio/<título>.mp3` |
+| `npm run yt --wav "'https://youtube.com'"` | Descarga el audio en otro formato compatible (`--mp3`, `--m4a`, `--wav`, `--flac`, `--opus`). | `src/convert/audio/<título>.wav` |
+| `npm run yt --playlist "'https://youtube.com'"` | Habilita la descarga completa de una **playlist o mix** sin detenerse en la primera pista. | `src/convert/audio/<título>.mp3` |
+| `npm run yt --mp4 "'https://youtube.com'"` | Descarga el **video en `.mp4`** (también soporta `--webm` y `--mkv`). | `src/convert/video/<título>.mp4` |
+
+### Configuración del servidor PO Token (`POT_TOKEN_YT_SERVER`)
+* **`POT_TOKEN_YT_SERVER=ON` (Recomendado):** Al ejecutar `npm run yt`, el servicio levanta automáticamente en segundo plano el servidor local de PO Tokens (`puerto 4416`) para evitar bloqueos de YouTube y lo cierra al finalizar la descarga.
+* **`POT_TOKEN_YT_SERVER=OFF`:** Omite el encendido del servidor local de PO Tokens (útil si solo se descargarán videos públicos que no exigen firma).
+* **Restricciones de red corporativa:** Si el firewall de la red bloquea el dominio de streaming `*.googlevideo.com` (`HTTP Error 403: Forbidden`), conéctate mediante datos móviles/VPN o configura un túnel en `YT_PROXY` dentro de `.env` (ej. `YT_PROXY=socks5://127.0.0.1:1080`).
+
+---
+
+## 5. Utilidades de Desarrollo
 
 | Comando | Descripción | Archivo de salida |
 | :--- | :--- | :--- |
@@ -123,52 +177,6 @@ Convierte por lotes los videos colocados dentro de `src/convert/video/` mantenie
 
 ---
 
-## Estructura del Proyecto
-
-```text
-gen-xlsx/
-├── generados/                  # Carpeta de salida de los archivos generados
-│   └── video/                  # Videos convertidos bajo demanda
-├── src/
-│   ├── app.js                  # Orquestador principal de flujos (Video, Binarios y Excel)
-│   ├── config/
-│   │   ├── env.js              # Carga y normalización de variables .env
-│   │   └── paths.js            # Resolución, validación y creación de rutas de carpetas
-│   ├── convert/
-│   │   ├── audio/              # Carpeta de entrada reservada para audios
-│   │   └── video/              # Carpeta de entrada para videos a convertir
-│   ├── data/                   # Respaldo local en JSON para modo --offline
-│   ├── db/
-│   │   ├── conect.js           # Switch automático entre PostgreSQL y JSON local
-│   │   ├── pgRepository.js     # Consultas a PostgreSQL
-│   │   ├── jsonRepository.js   # Cruce de datos en memoria para modo offline
-│   │   └── query.js            # Sentencias SQL
-│   ├── services/
-│   │   ├── excel/
-│   │   │   ├── excelService.js     # Escritura streaming y validaciones de ExcelJS
-│   │   │   └── filasGenerator.js   # Reglas de negocio y armado de filas de Excel
-│   │   ├── pdf/
-│   │   │   └── pdfService.js       # Generador PDF byte-exacto por streaming
-│   │   ├── video/
-│   │   │   └── videoService.js     # Conversor multi-formato con progreso y aceleración
-│   │   ├── zip/
-│   │   │   └── zipService.js       # Generador ZIP (STORE + CRC32) byte-exacto por streaming
-│   │   └── binariosService.js      # Orquesta lotes y nombres de archivos PDF/ZIP
-│   └── utils/
-│       ├── argsParser.js       # Lectura de parámetros y flags CLI
-│       └── fileHelper.js       # Utilidades de lectura de archivos y ordenamiento
-├── .env                        # Credenciales y rutas locales (ignorado por Git)
-├── .env.example                # Plantilla de variables de entorno
-├── index.js                    # Punto de entrada de la aplicación
-├── package.json                # Dependencias y scripts npm
-└── tree.js                     # Script generador de estructura de directorios (arbol.txt)
-```
-
----
-
 ## Reglas de Negocio Implementadas (Excel)
 
-* **Alternancia de Tipo de Pago:** Genera aproximadamente 50% registros de tipo `CREDITO` (con Carta de Garantía activa) y 50% de tipo `REEMBOLSO`.
-* **Comprobantes:** Los créditos siempre se emiten como `FACTURA`; los reembolsos alternan entre `FACTURA` y `BOLETA`.
-* **Series Únicas:** Genera códigos de serie irrepetibles (`D0`, `S0`, `F0`, `B0` + correlativo) evitando duplicados en el lote.
 * **Validación Fail-Fast:** Verifica antes de abrir conexión a PostgreSQL que el archivo no esté bloqueado por Excel (`EBUSY`) y que no supere el límite de filas permitido.
