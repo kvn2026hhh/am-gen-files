@@ -3,10 +3,13 @@ const { obtenerDatosMaestros } = require('./db/conect');
 const { GeneradorFilas } = require('./services/excel/filasGenerator');
 const { exportarExcel, validarPrecondicionesExcel } = require('./services/excel/excelService');
 const { exportarBinarios } = require('./services/binariosService.js');
+const { initVideoDirectories } = require('./config/paths.js');
+const { convertirVideos } = require('./services/video/videoService.js');
 
 async function main() {
   const {
     tipoArchivo,
+    formatoVideo,
     cantidadObjetivo,
     esModoFilas,
     forzarOffline,
@@ -14,7 +17,24 @@ async function main() {
     rutaArchivo,
     cantidadArchivos,
     dividirTotal,
+    forzarSobrescritura
   } = obtenerArgumentos();
+
+  // Caso 0A: Inicializar y validar carpetas de video (.env)
+  if (tipoArchivo === 'video-init') {
+    const rutas = initVideoDirectories();
+    console.log('✅ Configuración de video verificada correctamente:');
+    console.log(`   📥 Entrada: ${rutas.inputDir}`);
+    console.log(`   📤 Salida:  ${rutas.outputDir}`);
+    console.log(`   🎞️ Formatos permitidos: ${rutas.allowedExtensions.join(', ')}`);
+    return;
+  }
+
+  // Caso 0B: Conversión de videos bajo demanda
+  if (tipoArchivo === 'video') {
+    await convertirVideos(formatoVideo, forzarSobrescritura);
+    return;
+  }
 
   // Caso 1: Archivos binarios por peso exacto (PDF / ZIP)
   if (tipoArchivo === 'pdf' || tipoArchivo === 'zip') {

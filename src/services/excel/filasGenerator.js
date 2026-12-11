@@ -84,9 +84,9 @@ class GeneradorFilas {
     return {
       ...filaBase,
       SERIE: this.generarCodigoUnico(filaBase.TIPO_COMPROBANTE),
-      NUMERO: String(indice).padStart(5, '0'),
-      FECHA_EMISION: '2025-05-10',
-      FECHA_RECEPCION: '2025-05-10',
+      NUMERO: String(indice).padStart(4, '0'),
+      FECHA_EMISION: '2025-09-10',
+      FECHA_RECEPCION: '2025-09-10',
       TIPO_ATENCION: tipoAtencionAleatoria,
       MONTO_INICIAL,
 
