@@ -149,26 +149,6 @@ Convierte por lotes los videos colocados dentro de `src/convert/video/` mantenie
 
 ---
 
-## 4. Comandos para Descarga desde YouTube
-
-Descarga pistas de audio (`.mp3` por defecto) o video directamente desde YouTube hacia `src/convert/audio/` (o `src/convert/video/` si se solicita formato de video).
-
-> ⚠️ **Tip para PowerShell:** Si la URL contiene el carácter `&` (como `&list=...`), envuélvela en comillas simples dentro de dobles (`"'URL'"`) para que PowerShell no corte el comando.
-
-| Comando | Descripción | Carpeta de salida |
-| :--- | :--- | :--- |
-| `npm run yt "'https://youtube.com'"` | Descarga **1 sola pista en `.mp3`** (calidad máxima), limpiando parámetros de playlist automáticamente. | `src/convert/audio/<título>.mp3` |
-| `npm run yt --wav "'https://youtube.com'"` | Descarga el audio en otro formato compatible (`--mp3`, `--m4a`, `--wav`, `--flac`, `--opus`). | `src/convert/audio/<título>.wav` |
-| `npm run yt --playlist "'https://youtube.com'"` | Habilita la descarga completa de una **playlist o mix** sin detenerse en la primera pista. | `src/convert/audio/<título>.mp3` |
-| `npm run yt --mp4 "'https://youtube.com'"` | Descarga el **video en `.mp4`** (también soporta `--webm` y `--mkv`). | `src/convert/video/<título>.mp4` |
-
-### Configuración del servidor PO Token (`POT_TOKEN_YT_SERVER`)
-* **`POT_TOKEN_YT_SERVER=ON` (Recomendado):** Al ejecutar `npm run yt`, el servicio levanta automáticamente en segundo plano el servidor local de PO Tokens (`puerto 4416`) para evitar bloqueos de YouTube y lo cierra al finalizar la descarga.
-* **`POT_TOKEN_YT_SERVER=OFF`:** Omite el encendido del servidor local de PO Tokens (útil si solo se descargarán videos públicos que no exigen firma).
-* **Restricciones de red corporativa:** Si el firewall de la red bloquea el dominio de streaming `*.googlevideo.com` (`HTTP Error 403: Forbidden`), conéctate mediante datos móviles/VPN o configura un túnel en `YT_PROXY` dentro de `.env` (ej. `YT_PROXY=socks5://127.0.0.1:1080`).
-
----
-
 ## 5. Utilidades de Desarrollo
 
 | Comando | Descripción | Archivo de salida |

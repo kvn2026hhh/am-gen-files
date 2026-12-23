@@ -24,54 +24,79 @@ const getVideoTargetFormat = (args) => {
   return 'mp4'; // Por defecto
 };
 
-const getYoutubeOptions = (args) => {
-  const supportedFormats = ['mp3', 'm4a', 'wav', 'flac', 'opus', 'mp4', 'webm', 'mkv'];
 
-  // 1. Formato deseado (--mp3, --wav, --mp4, etc.)
-  let formato = 'mp3';
-  const cliFormat = args.find((arg) =>
-    supportedFormats.includes(arg.replace('--', '').toLowerCase())
-  );
-  if (cliFormat) {
-    formato = cliFormat.replace('--', '').toLowerCase();
-  } else {
-    for (const fmt of supportedFormats) {
-      if (process.env[`npm_config_${fmt}`]) {
-        formato = fmt;
-        break;
-      }
-    }
-  }
-
-  // 2. Flag de playlist (--playlist o --yes-playlist)
-  const permitirPlaylist =
-    args.includes('--playlist') ||
-    args.includes('--yes-playlist') ||
-    Boolean(process.env.npm_config_playlist);
-
-  // 3. Capturar la URL (empieza con http:// o https://)
-  const url = args.find((arg) => /^https?:\/\//i.test(arg)) || '';
-
-  return {
-    url,
-    formato,
-    permitirPlaylist,
-  };
-};
 
 function obtenerArgumentos() {
   const args = process.argv.slice(2);
 
+  // Validar flags desconocidos
+  const FLAGS_VALIDOS = [
+    '--xlsx',
+    '--pdf',
+    '--zip',
+    '--video-init',
+    '--video',
+    '--filas',
+    '--offline',
+    '--dividir',
+    '--force',
+    '--cantidad',
+    '--mp4',
+    '--webm',
+    '--mov',
+    '--mkv',
+  ];
+
+  const flagInvalido = args.find(
+    (arg) => arg.startsWith('--') && !FLAGS_VALIDOS.includes(arg.toLowerCase())
+  );
+
+  if (flagInvalido) {
+    throw new Error(`El comando o parámetro "${flagInvalido}" no existe.`);
+  }
+
+  // Detectar flags mal escritos que npm intercepta
+  const NPM_CONFIG_PERMITIDAS = [
+    'npm_config_force',
+    'npm_config_mp4',
+    'npm_config_webm',
+    'npm_config_mov',
+    'npm_config_mkv',
+  ];
+
+  // Si npm interceptó un --numero o --flagCustom, suele aparecer en npm_config_* como 'true' o número
+  const envFlagMalEscrito = Object.keys(process.env).find((key) => {
+    if (!key.startsWith('npm_config_')) return false;
+    if (NPM_CONFIG_PERMITIDAS.includes(key.toLowerCase())) return false;
+    
+    const nombreFlag = key.replace('npm_config_', '');
+    // Detecta si escribieron comando erroneos o flags con valor 'true' pasados por CLI
+    return /^\d+$/.test(nombreFlag);
+  });
+
+  if (envFlagMalEscrito) {
+    const valorMalEscrito = envFlagMalEscrito.replace('npm_config_', '');
+    const scriptActual = process.env.npm_lifecycle_event || 'xlsx:mb';
+    throw new Error(
+      `Formato inválido: "--${valorMalEscrito}". No uses guiones en el número (usa: npm run ${scriptActual} ${valorMalEscrito}).`
+    );
+  }
+
   // Detectar tipo de archivo: 'pdf' | 'zip' | 'xlsx' (por defecto)
-  let tipoArchivo = 'xlsx';
+  let tipoArchivo = '';
+  if (args.includes('--xlsx')) tipoArchivo = 'xlsx';
   if (args.includes('--pdf')) tipoArchivo = 'pdf';
   if (args.includes('--zip')) tipoArchivo = 'zip';
-  if (args.includes('--video')) tipoArchivo = 'video';
   if (args.includes('--video-init')) tipoArchivo = 'video-init';
-  if (args.includes('--yt')) tipoArchivo = 'yt';
+  if (args.includes('--video')) tipoArchivo = 'video';
+
+  if (!tipoArchivo) {
+    throw new Error(
+      'No se especificó un comando válido. Usa: --xlsx, --pdf, --zip, --video-init o --video.'
+    );
+  }
 
   const formatoVideo = tipoArchivo === 'video' ? getVideoTargetFormat(args) : null;
-  const ytOptions = tipoArchivo === 'yt' ? getYoutubeOptions(args) : null;
 
   const esModoFilas = args.includes('--filas');
   const forzarOffline = args.includes('--offline');
@@ -88,7 +113,12 @@ function obtenerArgumentos() {
     return true;
   });
 
-  const parsed = Number(valorParametro);
+  // Si el usuario escribió texto suelto que no es un número ni URL (ej: "npm run xlsx:mb hola")
+  if (valorParametro !== undefined && Number.isNaN(Number(valorParametro))) {
+    throw new Error(`El parámetro "${valorParametro}" no es un comando ni un valor numérico válido.`);
+  }
+
+  const parsed = valorParametro !== undefined ? Number(valorParametro) : NaN;
   const cantidadObjetivo = Number.isNaN(parsed) ? (esModoFilas ? 100 : 4.1) : parsed;
 
   let totalFilas = 0;
@@ -109,7 +139,6 @@ function obtenerArgumentos() {
   return {
     tipoArchivo,
     formatoVideo,
-    ytOptions,
     cantidadObjetivo,
     esModoFilas,
     forzarOffline,

@@ -24,13 +24,5 @@ const VIDEO_CONFIG = {
         .map(ext => (ext.startsWith('.') ? ext : `.${ext}`))
 };
 
-const rawPotServer = String(process.env.POT_TOKEN_YT_SERVER || 'OFF').trim().toUpperCase();
 
-const YT_CONFIG = {
-  outputDir: process.env.YT_OUTPUT_DIR || './src/convert/audio',
-  cookiesBrowser: process.env.YT_COOKIES_BROWSER || 'none',
-  proxy: process.env.YT_PROXY || '',
-  potTokenServerEnabled: rawPotServer === 'ON' || rawPotServer === 'TRUE' || rawPotServer === '1',
-};
-
-module.exports = { DB_CONFIG, VIDEO_CONFIG, YT_CONFIG };
+module.exports = { DB_CONFIG, VIDEO_CONFIG };
